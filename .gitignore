@@ -1,0 +1,21 @@
+# Java / Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Environment & Secrets
+.env
+*.pem
+*.key
