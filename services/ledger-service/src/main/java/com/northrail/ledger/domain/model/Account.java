@@ -23,6 +23,9 @@ public class Account {
     @Column(name = "owner_name", nullable = false, length = 150)
     private String ownerName;
 
+    @Column(name = "owner_subject", nullable = false, length = 128)
+    private String ownerSubject;
+
     @Column(nullable = false, length = 3)
     private String currency;
 

@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,16 +25,17 @@ public class TransferController {
 
     @PostMapping
     public ResponseEntity<TransferResponse> initiateTransfer(
+            @AuthenticationPrincipal Jwt jwt,
             @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
             @RequestBody @Valid CreateTransferRequest request
     ) {
-        try{
-        TransferResponse response = transferService.initiateTransfer(idempotencyKey, request);
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+        try {
+            TransferResponse response = transferService.initiateTransfer(idempotencyKey, jwt.getSubject(), request);
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
         } catch (DataIntegrityViolationException ex) {
             return transferService.findExistingTransfer(idempotencyKey)
-            .map(existing -> ResponseEntity.status(HttpStatus.ACCEPTED).body(existing))
-            .orElseThrow(() -> ex);
+                    .map(existing -> ResponseEntity.status(HttpStatus.ACCEPTED).body(existing))
+                    .orElseThrow(() -> ex);
         }
     }
 

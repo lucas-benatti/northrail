@@ -1,0 +1,43 @@
+{
+  "realm": "northrail",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "ROLE_CUSTOMER" },
+      { "name": "ROLE_FRAUD_ANALYST" },
+      { "name": "ROLE_ADMIN" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "northrail-portal",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Martin",
+      "email": "alice@northrail.ca",
+      "credentials": [{ "type": "password", "value": "alice123", "temporary": false }],
+      "realmRoles": ["ROLE_CUSTOMER", "ROLE_ADMIN"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Tremblay",
+      "email": "bob@northrail.ca",
+      "credentials": [{ "type": "password", "value": "bob123", "temporary": false }],
+      "realmRoles": ["ROLE_CUSTOMER"]
+    }
+  ]
+}

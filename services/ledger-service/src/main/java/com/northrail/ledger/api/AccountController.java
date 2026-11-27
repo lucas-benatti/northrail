@@ -9,6 +9,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -27,6 +30,7 @@ public class AccountController {
     public record CreateAccountRequest(
             @NotBlank String accountNumber,
             @NotBlank String ownerName,
+            @NotBlank String ownerSubject,
             @NotNull @DecimalMin("0.00") BigDecimal initialBalance
     ) {}
 
@@ -38,6 +42,7 @@ public class AccountController {
                 .id(UUID.randomUUID())
                 .accountNumber(request.accountNumber())
                 .ownerName(request.ownerName())
+                .ownerSubject(request.ownerSubject())
                 .currency("CAD")
                 .ledgerBalance(balance)
                 .availableBalance(balance)
@@ -49,7 +54,13 @@ public class AccountController {
     }
 
     @GetMapping
-    public List<Account> listAccounts() {
-        return accountRepository.findAll();
+    public List<Account> listAccounts(@AuthenticationPrincipal Jwt jwt, Authentication authentication) {
+        boolean isPrivileged = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_FRAUD_ANALYST"));
+
+        if (isPrivileged) {
+            return accountRepository.findAll();
+        }
+        return accountRepository.findByOwnerSubject(jwt.getSubject());
     }
 }
