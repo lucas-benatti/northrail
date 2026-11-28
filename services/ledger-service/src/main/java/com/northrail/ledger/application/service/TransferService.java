@@ -142,4 +142,17 @@ public class TransferService {
                                 .map(TransferResponse::from)
                                 .orElseThrow(() -> new IllegalArgumentException("Transfer not found: " + transferId));
         }
+
+        @Transactional(readOnly = true)
+        public List<TransferResponse> listTransfersForUser(String callerSubject) {
+                List<UUID> myAccountIds = accountRepository.findByOwnerSubject(callerSubject).stream()
+                                .map(Account::getId)
+                                .toList();
+                if (myAccountIds.isEmpty()) {
+                        return List.of();
+                }
+                return transferRepository.findByAccountIds(myAccountIds).stream()
+                                .map(TransferResponse::from)
+                                .toList();
+        }
 }

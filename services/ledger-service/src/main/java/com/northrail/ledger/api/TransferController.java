@@ -27,8 +27,7 @@ public class TransferController {
     public ResponseEntity<TransferResponse> initiateTransfer(
             @AuthenticationPrincipal Jwt jwt,
             @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
-            @RequestBody @Valid CreateTransferRequest request
-    ) {
+            @RequestBody @Valid CreateTransferRequest request) {
         try {
             TransferResponse response = transferService.initiateTransfer(idempotencyKey, jwt.getSubject(), request);
             return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
@@ -37,6 +36,11 @@ public class TransferController {
                     .map(existing -> ResponseEntity.status(HttpStatus.ACCEPTED).body(existing))
                     .orElseThrow(() -> ex);
         }
+    }
+
+    @GetMapping
+    public ResponseEntity<java.util.List<TransferResponse>> listMyTransfers(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(transferService.listTransfersForUser(jwt.getSubject()));
     }
 
     @GetMapping("/{id}")
